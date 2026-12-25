@@ -1,24 +1,16 @@
 {
-	"version": "1.0.2",
+	"version": "2.0.0",
 	"id": "Atampy26.Focus",
 	"name": "Focus",
 	"description": "Enables the Marksman perk on all weapons, allowing you to hold Shift to slow down time. Also optionally enables Point Shooting in HITMAN™ (2016).",
-	"authors": [
-		"Atampy26"
-	],
-	"frameworkVersion": "3.0.2",
+	"authors": ["Atampy26"],
+	"frameworkVersion": "3.0.1",
 	"url": "https://github.com/atampy25/h3-focus",
 	"conditions": {
-		"supportedGames": [
-			"h1",
-			"h2",
-			"h3"
-		]
+		"supportedGames": ["h1", "h2", "h3"]
 	},
 	"data": {
-		"scripts": [
-			"focus.rn"
-		]
+		"scripts": ["focus.rn"]
 	},
 	"options": [
 		{
