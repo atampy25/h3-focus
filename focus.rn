@@ -1,0 +1,91 @@
+use glacier_commons::metadata::*;
+use simple_mod_framework::*;
+
+pub fn operations(context, data) {
+    let resource = "[assembly:/repository/pro.repo].pc_repo";
+
+    [
+        context.operation(
+            "repository",
+            context.custom_operation(
+                [RuntimeID::from_path(resource)],
+                [RuntimeID::from_path(resource)],
+                |context| {
+                    let resource = RuntimeID::from_path(resource);
+
+                    let ResourceState { metadata, data } = context.get_resource(resource)?;
+                    let repo = json::from_bytes(Bytes::from_vec(data))?;
+
+                    let bools = ["AllowPrecisionShot", "AllowPrecisionTimeSlowdown"];
+
+                    if context.config.mod_options["Atampy26.Focus"]["point-shooting"].value {
+                        bools.push("PointShootingAllowed");
+                    }
+
+                    for entry in repo {
+                        for key in bools {
+                            if entry.contains_key(key) {
+                                entry[key] = true;
+                            }
+
+                            if entry.contains_key(format!("Set{}", key)) {
+                                entry[format!("Set{}", key)] = true;
+                            }
+                        }
+
+                        if context.config.mod_options["Atampy26.Focus"]["point-shooting"].value {
+                            if entry.contains_key("PointShootingMaxTags") && entry["PointShootingMaxTags"] < 3.0 {
+                                entry["PointShootingMaxTags"] = 3.0;
+                            }
+
+                            if entry.contains_key("SetPointShootingMaxTags") && entry["SetPointShootingMaxTags"] < 3.0 {
+                                entry["SetPointShootingMaxTags"] = 3.0;
+                            }
+
+                            if entry.contains_key("PointShootingTagTime") && entry["PointShootingTagTime"] < 5.0 {
+                                entry["PointShootingTagTime"] = 5.0;
+                            }
+
+                            if entry.contains_key("SetPointShootingTagTime") && entry["SetPointShootingTagTime"] < 5.0 {
+                                entry["SetPointShootingTagTime"] = 5.0;
+                            }
+                        }
+
+                        if entry.contains_key("PrimaryConfiguration") {
+                            let config = entry.get("PrimaryConfiguration")?;
+
+                            if config is Object {
+                                for key in bools {
+                                    if config.contains_key(key) {
+                                        config[key] = true;
+                                    }
+
+                                    if config.contains_key(format!("Set{}", key)) {
+                                        config[format!("Set{}", key)] = true;
+                                    }
+                                }
+
+                                if context.config.mod_options["Atampy26.Focus"]["point-shooting"].value {
+                                    if !config.contains_key("PointShootingMaxTags") || config["PointShootingMaxTags"] < 3.0 {
+                                        config["PointShootingMaxTags"] = 3.0;
+                                    }
+
+                                    if !config.contains_key("PointShootingTagTime") || config["PointShootingTagTime"] < 5.0 {
+                                        config["PointShootingTagTime"] = 5.0;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    [
+                        Mutation::SetResourceValue {
+                            resource,
+                            value: ResourceState { metadata, data: json::to_bytes(repo)?.into_vec() }
+                        }
+                    ]
+                }
+            )?
+        )?
+    ]
+}
